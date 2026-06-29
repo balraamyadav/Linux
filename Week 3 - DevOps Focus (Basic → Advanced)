@@ -1,0 +1,697 @@
+
+Week 3
+
+├── Networking
+├── SSH
+├── Firewalls
+├── Bash Scripting
+└── Cron Jobs
+Chapter 1 - Linux Networking
+What is Networking?
+
+Networking is simply communication between two or more computers.
+
+Example:
+
+Laptop  ───────────► Server
+
+When you open
+
+https://google.com
+
+Your laptop communicates with Google's servers over a network.
+
+Without networking,
+
+No Internet
+No Kubernetes
+No Docker Registry
+No GitHub
+No Jenkins
+No Cloud
+Types of Network
+LAN
+
+Local Area Network
+
+Example
+
+Office
+
+PC1
+
+PC2
+
+Printer
+
+Switch
+WAN
+
+Wide Area Network
+
+Example
+
+India
+
+↓
+
+USA
+
+↓
+
+Europe
+
+Internet is the biggest WAN.
+
+MAN
+
+Metropolitan Area Network
+
+Example
+
+Entire Mumbai Network.
+
+OSI Model
+
+Every interviewer asks this.
+
+Application
+
+Presentation
+
+Session
+
+Transport
+
+Network
+
+Data Link
+
+Physical
+
+Easy trick
+
+All
+
+People
+
+Seem
+
+To
+
+Need
+
+Data
+
+Processing
+Layer 7
+
+Application
+
+Protocols
+
+HTTP
+
+HTTPS
+
+FTP
+
+SSH
+
+SMTP
+Layer 4
+
+Transport
+
+Protocols
+
+TCP
+
+UDP
+Layer 3
+
+Network
+
+Responsible for
+
+IP Address
+
+Routing
+TCP vs UDP
+
+TCP
+
+✔ Reliable
+
+✔ Ordered
+
+✔ Slow
+
+Examples
+
+SSH
+
+HTTP
+
+HTTPS
+
+FTP
+
+UDP
+
+✔ Faster
+
+✔ No acknowledgement
+
+Examples
+
+DNS
+
+Streaming
+
+Gaming
+
+VoIP
+
+Interview Question
+
+Why does DNS use UDP?
+
+Because speed is more important than guaranteed delivery.
+
+IP Address
+
+Every machine has an address.
+
+Example
+
+192.168.1.10
+
+Check IP
+
+ip addr
+
+hostname -I
+Public vs Private IP
+
+Private
+
+192.168.x.x
+
+172.16.x.x
+
+10.x.x.x
+
+Public
+
+Visible on Internet.
+
+MAC Address
+
+Physical address of NIC.
+
+Example
+
+A4:5E:60:23:99:12
+
+Check
+
+ip link
+Ports
+
+One IP
+
+Can run many applications.
+
+Example
+
+22 SSH
+
+80 HTTP
+
+443 HTTPS
+
+3306 MySQL
+
+5432 PostgreSQL
+
+6379 Redis
+
+8080 Tomcat
+Check Listening Ports
+ss -tuln
+
+or
+
+netstat -tulnp
+Find Which Process Uses Port
+lsof -i :8080
+DNS
+
+Human Name
+
+↓
+
+IP Address
+
+google.com
+
+↓
+
+142.x.x.x
+
+Check
+
+nslookup google.com
+
+dig google.com
+Routing
+
+How packets reach destination.
+
+Check
+
+ip route
+Network Troubleshooting
+
+Ping
+
+ping google.com
+
+Trace Route
+
+traceroute google.com
+
+DNS
+
+dig google.com
+
+Connectivity
+
+curl google.com
+Real Production Example
+
+Developer says
+
+API isn't working.
+
+You check
+
+ping
+
+curl
+
+telnet
+
+nc
+
+ss
+Chapter 2 - SSH
+What is SSH?
+
+SSH means
+
+Secure Shell.
+
+Used for
+
+Remote Login.
+
+Example
+
+Laptop
+
+↓
+
+SSH
+
+↓
+
+Linux Server
+SSH Port
+22
+Connect
+ssh user@server
+
+Example
+
+ssh ubuntu@192.168.1.20
+Password Authentication
+User
+
+↓
+
+Password
+
+↓
+
+Server
+Key Authentication
+Private Key
+
+↓
+
+Server
+
+↓
+
+Public Key
+
+Much safer.
+
+Generate Key
+ssh-keygen
+Copy Public Key
+ssh-copy-id user@server
+Files
+
+Private Key
+
+~/.ssh/id_rsa
+
+Public Key
+
+~/.ssh/id_rsa.pub
+
+Authorized Keys
+
+~/.ssh/authorized_keys
+SSH Configuration
+/etc/ssh/sshd_config
+
+Restart
+
+systemctl restart sshd
+Production Example
+
+Password login disabled.
+
+Only SSH Keys allowed.
+
+Much more secure.
+
+Chapter 3 - Firewalls
+What is Firewall?
+
+Firewall controls
+
+Incoming
+
+Outgoing
+
+Traffic.
+
+Example
+
+Internet
+
+↓
+
+Firewall
+
+↓
+
+Server
+Why Firewall?
+
+Blocks hackers.
+
+Allows only required ports.
+
+Types
+
+Host Firewall
+
+Example
+
+firewalld
+
+ufw
+
+iptables
+
+Network Firewall
+
+AWS Security Groups
+
+Azure NSG
+
+firewalld
+
+Status
+
+systemctl status firewalld
+Open Port
+firewall-cmd --add-port=8080/tcp
+
+Permanent
+
+firewall-cmd --permanent --add-port=8080/tcp
+
+Reload
+
+firewall-cmd --reload
+List Ports
+firewall-cmd --list-all
+iptables
+
+Older firewall.
+
+View
+
+iptables -L
+Production Example
+
+Application not accessible.
+
+Check
+
+systemctl status firewalld
+
+firewall-cmd --list-all
+
+ss -tuln
+Chapter 4 - Bash Scripting
+What is Bash?
+
+Linux Shell.
+
+Interpreter.
+
+First Script
+#!/bin/bash
+
+echo "Hello DevOps"
+
+Run
+
+chmod +x hello.sh
+
+./hello.sh
+Variables
+name=Balram
+
+echo $name
+User Input
+read name
+
+echo $name
+If
+if [ $a -gt 10 ]
+
+then
+
+echo OK
+
+fi
+Loops
+
+For
+
+for i in {1..5}
+
+do
+
+echo $i
+
+done
+
+While
+
+while true
+
+do
+
+echo Hello
+
+done
+Functions
+hello(){
+
+echo Hi
+
+}
+Arguments
+$1
+
+$2
+
+$#
+Production Example
+
+Daily Backup Script.
+
+Health Check Script.
+
+Disk Cleanup Script.
+
+Docker Deployment Script.
+
+Chapter 5 - Cron Jobs
+What is Cron?
+
+Scheduler.
+
+Runs tasks automatically.
+
+Cron Service
+systemctl status crond
+Edit
+crontab -e
+View
+crontab -l
+Format
+* * * * *
+
+Minute
+
+Hour
+
+Day
+
+Month
+
+Week
+
+Command
+Every Day
+0 2 * * * backup.sh
+
+Runs
+
+2 AM
+
+Every Minute
+* * * * * script.sh
+Every Sunday
+0 1 * * 0 backup.sh
+Logs
+/var/log/cron
+Production Example
+
+Night Backup
+
+0 1 * * * backup.sh
+
+Log Cleanup
+
+0 3 * * * cleanup.sh
+
+Database Backup
+
+30 2 * * * mysqlbackup.sh
+Real DevOps Scenario
+
+Developer says
+
+Application is Down.
+
+A Senior DevOps Engineer investigates in this order:
+
+1
+
+Ping Server
+
+↓
+
+2
+
+SSH into Server
+
+↓
+
+3
+
+Check Firewall
+
+↓
+
+4
+
+Check Listening Port
+
+↓
+
+5
+
+Check Logs
+
+↓
+
+6
+
+Restart Service
+
+↓
+
+7
+
+Run Health Check Script
+
+↓
+
+Application Up
+Top Interview Questions
+Networking
+Explain the OSI model.
+Difference between TCP and UDP.
+What is DNS?
+Difference between Public and Private IP.
+How do you troubleshoot network connectivity?
+How do you identify which process is listening on a port?
+SSH
+What is SSH?
+Password authentication vs key-based authentication.
+How does SSH key authentication work?
+Where are SSH keys stored?
+How would you troubleshoot SSH connection failures?
+Firewalls
+What is a firewall?
+Difference between firewalld, iptables, and ufw.
+How do you open a port permanently?
+How do you verify whether a firewall is blocking traffic?
+Bash Scripting
+What is Bash?
+Explain variables, loops, and functions.
+How do you pass command-line arguments to a script?
+How do you handle errors in a Bash script?
+Write a script to monitor disk usage and send an alert.
+Cron Jobs
+What is cron?
+Explain the cron expression format.
+Difference between cron and systemd timers.
+How do you verify if a cron job ran successfully?
+How do you redirect cron job output to a log file?
+💡 Senior DevOps Interview Tip
+
+These topics are not isolated—they work together in real production environments.
+
+For example, if Jenkins cannot deploy an application, you might:
+
+Check network connectivity (ping, curl, nc).
+SSH into the target server.
+Verify the firewall allows the deployment port.
+Run a Bash script to collect diagnostics.
+Confirm any cron jobs aren't interfering with deployment.
+
+Interviewers often present problems like this because they want to see whether you can connect multiple Linux concepts instead of treating them as separate subjects.
