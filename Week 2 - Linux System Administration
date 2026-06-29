@@ -1,0 +1,589 @@
+
+Week 2
+
+├── Process Management
+├── Memory Management
+├── Storage Management
+├── systemd
+└── Logs
+1. Process Management
+What is a Process?
+
+A Process is a running instance of a program.
+
+Example:
+
+Program
+↓
+
+Chrome
+
+↓
+
+Process
+
+If you open Chrome three times:
+
+Chrome
+
+↓
+
+Process 101
+
+Process 205
+
+Process 333
+
+Each process has a unique PID (Process ID).
+
+Process Lifecycle
+New
+
+↓
+
+Ready
+
+↓
+
+Running
+
+↓
+
+Waiting
+
+↓
+
+Running
+
+↓
+
+Terminated
+Explanation
+
+New
+
+Process is created.
+
+Ready
+
+Waiting for CPU.
+
+Running
+
+CPU is executing it.
+
+Waiting
+
+Waiting for I/O.
+
+Terminated
+
+Process exits.
+Process States
+R Running
+
+S Sleeping
+
+D Uninterruptible Sleep
+
+T Stopped
+
+Z Zombie
+
+Check process state:
+
+ps -el
+PID and PPID
+
+Every process has
+
+PID
+
+Parent PID
+
+Example:
+
+systemd (PID 1)
+
+↓
+
+sshd
+
+↓
+
+bash
+
+↓
+
+vim
+
+Check:
+
+ps -ef
+Foreground vs Background
+
+Foreground
+
+vim test.txt
+
+Background
+
+sleep 300 &
+
+List jobs
+
+jobs
+
+Bring to foreground
+
+fg
+Process Monitoring
+ps
+ps -ef
+top
+top
+htop
+htop
+pstree
+pstree
+Signals
+
+Linux communicates with processes using signals.
+
+SIGTERM (15)
+
+Graceful stop
+SIGKILL (9)
+
+Force stop
+SIGHUP
+
+Reload
+SIGINT
+
+Ctrl+C
+
+Commands
+
+kill PID
+
+kill -9 PID
+
+pkill nginx
+
+killall java
+nice & renice
+
+Higher priority
+
+nice -n -10 process
+
+Lower priority
+
+nice -n 10 process
+
+Change running process
+
+renice 5 PID
+Zombie Process
+Parent alive
+
+Child dead
+
+Entry still exists
+
+State
+
+Z
+Orphan Process
+
+Parent dies.
+
+Child is adopted by
+
+systemd (PID 1)
+Production Example
+
+Application CPU is 100%
+
+Check
+
+top
+
+Find process
+
+ps -ef
+
+Kill if required
+
+kill PID
+2. Memory Management
+What is RAM?
+
+RAM stores running programs.
+
+CPU
+
+↓
+
+RAM
+
+↓
+
+Program
+Memory Layout
+Kernel Space
+
+-----------------
+
+User Space
+Virtual Memory
+
+Linux creates virtual memory using
+
+Swap
+Swap
+
+Swap is disk used as extra memory.
+
+Check
+
+swapon --show
+
+free -h
+Buffer
+
+Temporary storage while writing data.
+
+Cache
+
+Frequently accessed files stored in RAM.
+
+Free Command
+free -h
+
+Output
+
+Total
+
+Used
+
+Free
+
+Shared
+
+Buffer
+
+Cache
+Memory Leak
+
+Application keeps allocating memory.
+
+Never releases it.
+
+Symptoms
+
+RAM usage increases continuously
+OOM Killer
+
+If RAM becomes full
+
+Linux automatically kills processes.
+
+Check
+
+dmesg | grep oom
+vmstat
+vmstat 2
+
+Shows
+
+CPU
+Memory
+Swap
+IO
+Production Scenario
+
+Application slow.
+
+Check
+
+free -h
+
+vmstat
+
+top
+3. Storage Management
+Disk
+Physical SSD
+
+↓
+
+Partition
+
+↓
+
+Filesystem
+
+↓
+
+Mount
+
+Check disks
+lsblk
+Disk usage
+df -h
+Directory usage
+du -sh *
+Mount
+
+Attach storage
+
+mount /dev/sdb1 /data
+
+Unmount
+
+umount /data
+fstab
+
+Permanent mount
+
+/etc/fstab
+LVM
+
+Logical Volume Manager
+
+Disk
+
+↓
+
+PV
+
+↓
+
+VG
+
+↓
+
+LV
+
+↓
+
+Filesystem
+
+Benefits
+
+Resize storage
+Easy management
+RAID
+
+Combine disks.
+
+RAID 0
+
+Speed
+
+RAID 1
+
+Mirror
+
+RAID 5
+
+Parity
+
+RAID 10
+
+Speed + Mirror
+
+Inode
+
+Stores
+
+Owner
+Permission
+Timestamp
+
+Not filename.
+
+Check
+
+df -i
+Production Scenario
+
+Disk full.
+
+Commands
+
+df -h
+
+du -sh *
+
+find / -size +1G
+4. systemd
+What is systemd?
+
+PID 1
+
+System manager.
+
+Starts Linux services.
+
+Check
+ps -p 1
+
+Output
+
+systemd
+Services
+
+Start
+
+systemctl start nginx
+
+Stop
+
+systemctl stop nginx
+
+Restart
+
+systemctl restart nginx
+
+Enable
+
+systemctl enable nginx
+
+Disable
+
+systemctl disable nginx
+
+Status
+
+systemctl status nginx
+Boot Targets
+multi-user.target
+
+graphical.target
+
+rescue.target
+Unit Files
+
+Stored
+
+/etc/systemd/system
+Journal
+journalctl
+
+Service logs
+
+journalctl -u nginx
+Production Scenario
+
+MariaDB won't start.
+
+Check
+
+systemctl status mariadb
+
+journalctl -xeu mariadb
+5. Logs
+Why Logs?
+
+Logs help troubleshoot.
+
+Every application writes logs.
+
+Common Logs
+/var/log/messages
+
+/var/log/secure
+
+/var/log/cron
+
+/var/log/maillog
+
+/var/log/httpd/
+
+/var/log/nginx/
+View Logs
+cat
+
+less
+
+tail
+
+head
+
+Live logs
+
+tail -f
+Search Logs
+grep ERROR app.log
+journalctl
+
+All logs
+
+journalctl
+
+Current boot
+
+journalctl -b
+
+Specific service
+
+journalctl -u docker
+Log Rotation
+logrotate
+
+Automatically
+
+Compress
+Delete
+Rotate logs
+
+Configuration
+
+/etc/logrotate.conf
+Production Scenario
+
+Website is down.
+
+Check
+
+systemctl status nginx
+
+journalctl -u nginx
+
+tail -100 /var/log/nginx/error.log
+How These Topics Connect in Real Life
+
+Imagine a user reports: "The application is slow."
+
+A DevOps engineer might investigate like this:
+
+User reports issue
+        │
+        ▼
+Check Process
+top
+ps -ef
+        │
+        ▼
+Check Memory
+free -h
+vmstat
+        │
+        ▼
+Check Storage
+df -h
+du -sh
+        │
+        ▼
+Check Service
+systemctl status
+        │
+        ▼
+Check Logs
+journalctl
+tail -f
+
+This workflow is very common in production environments.
