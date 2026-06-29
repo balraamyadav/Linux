@@ -1,0 +1,469 @@
+Chapter 1: Linux Architecture (Basic → Advanced)
+What is Linux?
+
+Linux is an Operating System.
+
+An Operating System manages all computer resources.
+
+Imagine your laptop has:
+
+CPU
+RAM
+SSD
+Keyboard
+Mouse
+Network Card
+
+Without an Operating System, none of these can work together.
+
+Linux acts as the manager.
+
+Think of Linux as the manager of a company:
+
+Employees = Hardware
+Manager = Linux
+Customers = Applications
+
+The manager coordinates everyone.
+
+What is an Operating System?
+
+Suppose you open:
+
+Chrome
+VS Code
+Docker
+Spotify
+
+Can these applications access the CPU directly?
+
+❌ No.
+
+They must ask Linux.
+
+Chrome
+VS Code
+Docker
+Jenkins
+      │
+      ▼
+Linux
+      │
+      ▼
+CPU
+RAM
+SSD
+Network
+
+Linux decides:
+
+Which application gets CPU time
+Which application gets memory
+Which application accesses files
+Which application uses the network
+Linux Architecture
++-----------------------+
+|     User              |
++-----------------------+
+           |
+           ▼
++-----------------------+
+|   Application         |
+| Docker Jenkins Git    |
++-----------------------+
+           |
+           ▼
++-----------------------+
+|       Shell           |
+| bash zsh sh           |
++-----------------------+
+           |
+           ▼
++-----------------------+
+|      Kernel           |
++-----------------------+
+           |
+           ▼
++-----------------------+
+|     Hardware          |
+| CPU RAM Disk NIC      |
++-----------------------+
+
+This diagram is asked in interviews.
+
+User Space vs Kernel Space
+
+This is a favorite interview question.
+
+Linux has two worlds.
+
+User Space
+
+Chrome
+
+Docker
+
+Jenkins
+
+Python
+
+Shell
+
+-------------------------
+
+Kernel Space
+
+CPU
+
+RAM
+
+Drivers
+
+Filesystem
+
+Networking
+
+Applications cannot access hardware directly.
+
+They communicate through the kernel.
+
+What is Kernel?
+
+The kernel is the heart of Linux.
+
+Responsibilities:
+
+CPU scheduling
+Memory management
+Process management
+Device drivers
+Networking
+Filesystem management
+
+Think of the kernel as the brain of Linux.
+
+Example
+
+You run:
+
+cat notes.txt
+
+What happens?
+
+User
+
+↓
+
+Shell
+
+↓
+
+System Call
+
+↓
+
+Kernel
+
+↓
+
+SSD
+
+↓
+
+Kernel
+
+↓
+
+Shell
+
+↓
+
+Screen
+
+The kernel retrieves the file and returns it to the shell.
+
+What is a System Call?
+
+Applications cannot talk directly to hardware.
+
+Instead they use System Calls.
+
+Example:
+
+Python code
+
+↓
+
+System Call
+
+↓
+
+Kernel
+
+↓
+
+CPU
+
+System calls include:
+
+open()
+read()
+write()
+fork()
+exec()
+close()
+
+These allow programs to request services from the kernel.
+
+What is Shell?
+
+The shell is a command interpreter.
+
+You type:
+
+ls
+
+The shell:
+
+reads your command
+interprets it
+asks the kernel to execute it
+prints the result
+Types of Shell
+bash
+
+sh
+
+zsh
+
+ksh
+
+fish
+
+Most servers use bash.
+
+Check your shell:
+
+echo $SHELL
+Linux Boot Process
+
+Interviewers ask this a lot.
+
+Power ON
+
+↓
+
+BIOS / UEFI
+
+↓
+
+GRUB Bootloader
+
+↓
+
+Kernel
+
+↓
+
+systemd (PID 1)
+
+↓
+
+Services
+
+↓
+
+Login Screen
+
+Understand the sequence rather than memorizing it.
+
+What is GRUB?
+
+GRUB is the bootloader.
+
+Responsibilities:
+
+Load Linux kernel
+Select OS (if dual boot)
+Pass kernel parameters
+What is init?
+
+After the kernel starts, it launches the first userspace process.
+
+Older Linux:
+
+SysV init
+
+Modern Linux:
+
+systemd
+
+Check PID 1:
+
+ps -p 1
+
+Expected output:
+
+systemd
+Why systemd?
+
+Older Linux started services one by one:
+
+SSH
+
+↓
+
+Apache
+
+↓
+
+MySQL
+
+↓
+
+Docker
+
+This was slow.
+
+systemd starts independent services in parallel, making boot much faster.
+
+It also:
+
+Manages services
+Handles dependencies
+Collects logs (journalctl)
+Restarts failed services automatically
+Important systemd Commands
+
+Start a service:
+
+systemctl start nginx
+
+Stop:
+
+systemctl stop nginx
+
+Restart:
+
+systemctl restart nginx
+
+Status:
+
+systemctl status nginx
+
+Enable at boot:
+
+systemctl enable nginx
+What is a Process?
+
+Every running program is a process.
+
+Example:
+
+Chrome
+
+VS Code
+
+Docker
+
+Python
+
+Each has a unique PID (Process ID).
+
+View processes:
+
+ps -ef
+
+or
+
+top
+Real DevOps Example
+
+You run:
+
+docker ps
+
+Flow:
+
+You
+
+↓
+
+Shell
+
+↓
+
+Kernel
+
+↓
+
+Docker Daemon
+
+↓
+
+Container
+
+↓
+
+Output
+
+The shell interprets the command, the kernel manages system resources, and the Docker daemon communicates with the kernel (using features like namespaces and cgroups) to provide the container information.
+
+Interview Questions
+Q1. What is Linux?
+
+Answer:
+
+Linux is an open-source Unix-like operating system built around the Linux kernel. It manages hardware resources such as CPU, memory, storage, networking, and processes, and provides services to applications.
+
+Q2. What is the kernel?
+
+Answer:
+
+The kernel is the core component of Linux. It manages hardware resources, schedules processes, allocates memory, handles device drivers, and provides system calls for user applications.
+
+Q3. What is the shell?
+
+Answer:
+
+The shell is a command-line interpreter that accepts user commands, interprets them, and communicates with the kernel to execute those commands.
+
+Q4. What is a system call?
+
+Answer:
+
+A system call is the interface between user-space applications and the Linux kernel. Applications use system calls to request services such as file operations, process creation, and network communication.
+
+Q5. Why is Linux preferred for DevOps?
+
+Answer:
+
+Linux is preferred because it is stable, secure, open-source, lightweight, highly customizable, and the standard operating system for servers, cloud platforms, containers, and Kubernetes environments.
+
+Hands-on Practice
+
+Try these commands and understand their outputs:
+
+uname -a
+hostname
+hostnamectl
+whoami
+id
+pwd
+ls -la
+echo $SHELL
+ps -p 1
+uptime
+free -h
+df -h
+Revision Cheat Sheet
+Topic	Key Point
+Linux	Operating System
+Kernel	Core of the OS
+Shell	Command interpreter
+System Call	Interface between applications and kernel
+User Space	Applications run here
+Kernel Space	Hardware management
+Bootloader	Loads the kernel
+systemd	Service and system manager (PID 1)
+Process	Running program with a unique PID
