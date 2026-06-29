@@ -1,0 +1,568 @@
+Week 4
+
+├── Performance Tuning
+├── Troubleshooting
+├── Linux Security
+├── Real-world Production Scenarios
+└── 100 Linux Interview Questions
+Chapter 1 - Performance Tuning
+What is Performance Tuning?
+
+Performance tuning is the process of improving the speed, efficiency, and stability of a Linux system.
+
+A Linux server mainly uses four resources:
+
+CPU
+Memory (RAM)
+Disk
+Network
+
+If any of these becomes overloaded, the application may become slow or unavailable.
+
+CPU Performance
+What is CPU?
+
+The CPU executes instructions from running processes.
+
+Example:
+
+Chrome
+Docker
+Java
+Nginx
+
+↓
+
+CPU
+Check CPU Usage
+top
+
+or
+
+htop
+
+or
+
+mpstat
+Load Average
+
+Check:
+
+uptime
+
+Example:
+
+load average: 0.50 0.80 1.20
+
+These values represent the average number of runnable or waiting tasks over the last 1, 5, and 15 minutes.
+
+A load average should be interpreted in the context of the number of CPU cores. For example, a load of 4.0 is normal on a 4-core system but indicates overload on a single-core system.
+
+High CPU Usage
+
+Common reasons:
+
+Infinite loop
+Java application
+Database query
+High traffic
+Malware
+
+Commands
+
+top
+
+ps -eo pid,ppid,cmd,%cpu --sort=-%cpu
+
+pidstat
+Memory Performance
+
+Check memory
+
+free -h
+Check Swap
+swapon --show
+Memory Leak
+
+Symptoms
+
+RAM usage
+
+10%
+
+30%
+
+60%
+
+90%
+
+100%
+
+Keeps increasing.
+
+Disk Performance
+
+Check
+
+iostat
+Disk Usage
+df -h
+Directory Size
+du -sh *
+Find Large Files
+find / -size +1G
+Network Performance
+
+Commands
+
+ss
+
+ip addr
+
+ping
+
+traceroute
+
+curl
+
+nc
+Performance Monitoring Tools
+Tool	Purpose
+top	CPU & Memory
+htop	Interactive process viewer
+vmstat	Memory & CPU statistics
+iostat	Disk performance
+sar	Historical performance
+free	Memory usage
+df	Disk usage
+du	Directory usage
+pidstat	Per-process statistics
+ss	Network sockets
+Chapter 2 - Linux Troubleshooting
+Standard Troubleshooting Flow
+
+A Senior DevOps Engineer doesn't guess—they follow a structured approach:
+
+Problem
+
+↓
+
+Observe
+
+↓
+
+Collect Information
+
+↓
+
+Identify Root Cause
+
+↓
+
+Fix
+
+↓
+
+Verify
+
+↓
+
+Monitor
+Scenario 1
+
+Application is down.
+
+Step 1
+systemctl status nginx
+Step 2
+journalctl -u nginx
+Step 3
+ss -tuln
+Step 4
+df -h
+Step 5
+free -h
+Step 6
+top
+Scenario 2
+
+SSH isn't working.
+
+Check
+
+Network
+
+↓
+
+Firewall
+
+↓
+
+SSH Service
+
+↓
+
+Logs
+
+Commands
+
+ping
+
+systemctl status sshd
+
+journalctl -u sshd
+
+firewall-cmd --list-all
+Scenario 3
+
+Disk Full
+
+Commands
+
+df -h
+
+du -sh *
+
+find / -size +1G
+Scenario 4
+
+100% CPU
+
+Commands
+
+top
+
+ps
+
+pidstat
+Scenario 5
+
+High Memory
+
+Commands
+
+free -h
+
+vmstat
+
+top
+Chapter 3 - Linux Security
+Why Security?
+
+A server exposed to the internet can be attacked.
+
+Security reduces the risk of unauthorized access.
+
+Authentication
+
+Example
+
+Username
+
+Password
+
+SSH Key
+Authorization
+
+Controls what a user is allowed to do.
+
+Example
+
+Read
+
+Write
+
+Execute
+File Permissions
+r
+
+w
+
+x
+Ownership
+ls -l
+Change Owner
+chown
+Change Permission
+chmod
+SUID
+
+Executable runs with the owner's privileges.
+
+chmod u+s file
+SGID
+
+New files inherit the group.
+
+chmod g+s directory
+Sticky Bit
+
+Only the file owner (or root) can delete files in the directory.
+
+Common example:
+
+/tmp
+
+Check:
+
+ls -ld /tmp
+SSH Security
+
+Disable root login.
+
+Use SSH keys instead of passwords.
+
+Disable password authentication when possible.
+
+Firewall
+
+Allow only necessary ports.
+
+22
+
+80
+
+443
+
+Block everything else.
+
+SELinux
+
+Check mode
+
+getenforce
+Fail2Ban
+
+Blocks repeated failed login attempts.
+
+Audit Logs
+journalctl
+
+auditd
+Chapter 4 - Real Production Scenarios
+Scenario 1
+
+Website isn't opening.
+
+Check
+
+DNS
+
+↓
+
+Ping
+
+↓
+
+SSH
+
+↓
+
+Nginx
+
+↓
+
+Port
+
+↓
+
+Firewall
+
+↓
+
+Logs
+Scenario 2
+
+Jenkins deployment failed.
+
+Check
+
+Git
+
+↓
+
+SSH
+
+↓
+
+Disk
+
+↓
+
+Docker
+
+↓
+
+Logs
+Scenario 3
+
+Docker container exited.
+
+Check
+
+docker ps -a
+
+docker logs
+
+docker inspect
+Scenario 4
+
+Kubernetes Pod CrashLoopBackOff
+
+Check
+
+kubectl logs
+
+kubectl describe pod
+Scenario 5
+
+MariaDB won't start.
+
+Check
+
+systemctl status mariadb
+
+journalctl -u mariadb
+
+ls -ld /var/lib/mysql
+
+df -h
+Scenario 6
+
+Port Already in Use
+
+ss -tulnp
+
+lsof -i :8080
+Scenario 7
+
+Permission Denied
+
+Check
+
+ls -l
+
+id
+
+getenforce
+Scenario 8
+
+Disk Full
+
+df -h
+
+du -sh *
+
+find
+Chapter 5 - 100 Linux Interview Questions
+
+Here are 100 interview questions grouped by topic. Use them to test yourself.
+
+Linux Basics (1–10)
+What is Linux?
+What is the Linux kernel?
+What is a shell?
+Explain the Linux boot process.
+What is systemd?
+What is PID 1?
+What is the difference between a process and a program?
+What are hard and soft links?
+What is an inode?
+What is the purpose of /etc/fstab?
+File System & Storage (11–20)
+Difference between ext4 and XFS.
+What is LVM?
+What is RAID?
+How do you check disk usage?
+How do you find large files?
+What is swap?
+What is a mount point?
+What happens if /var is full?
+How do you troubleshoot inode exhaustion?
+How do you resize an LVM volume?
+Processes & Memory (21–35)
+What is a process?
+What is a thread?
+Zombie vs orphan process?
+What is the OOM Killer?
+Difference between kill and kill -9.
+What does nice do?
+What is renice?
+How do you identify a high CPU process?
+How do you troubleshoot a memory leak?
+What does vmstat show?
+Explain load average.
+What is CPU affinity?
+What is context switching?
+How do you monitor running processes?
+How do you stop a runaway process?
+Networking (36–50)
+TCP vs UDP.
+What is DNS?
+What is ARP?
+What is a subnet mask?
+Difference between private and public IP.
+What is NAT?
+What is a gateway?
+How do you troubleshoot DNS issues?
+How do you check listening ports?
+What is ss used for?
+How do you verify connectivity to a remote port?
+What is a routing table?
+Explain the OSI model.
+What is MTU?
+What is packet loss?
+Security (51–65)
+What are Linux file permissions?
+Explain SUID.
+Explain SGID.
+What is the sticky bit?
+What is SELinux?
+What is AppArmor?
+What is Fail2Ban?
+Why use SSH keys?
+How do you secure SSH?
+What is least privilege?
+What is PAM?
+How do you audit user logins?
+What is sudo?
+How do you manage firewall rules?
+How do you investigate suspicious activity?
+systemd & Logs (66–80)
+What is a systemd unit?
+Difference between start and enable.
+How do you check service status?
+How do you create a custom service?
+What is journalctl?
+How do you view logs for a specific service?
+What is log rotation?
+Where are system logs stored?
+How do you monitor logs in real time?
+How do you investigate boot logs?
+What is a target in systemd?
+How do you restart a failed service automatically?
+What is a systemd timer?
+Difference between cron and systemd timers.
+How do you debug a service that won't start?
+Bash & Automation (81–90)
+What is a Bash script?
+How do you pass arguments to a script?
+Explain if, for, and while.
+What is $??
+Difference between $* and $@.
+How do you schedule a cron job?
+How do you log script output?
+How do you handle errors in Bash?
+How do you make a script executable?
+How would you write a health-check script?
+Production Scenarios (91–100)
+A website is down—what do you check first?
+CPU usage is 100%—how do you troubleshoot?
+Memory usage is continuously increasing—what could be wrong?
+Disk is full—how do you free space safely?
+SSH access suddenly stops working—what do you investigate?
+A service fails after reboot—how do you debug it?
+An application cannot connect to the database—what checks would you perform?
+Docker container keeps restarting—what commands do you use?
+Kubernetes pod is in CrashLoopBackOff—how do you investigate?
+Walk me through your troubleshooting process when an application is reported as slow.
