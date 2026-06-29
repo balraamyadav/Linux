@@ -1,0 +1,351 @@
+User Management (DevOps Interview Notes)
+
+This is one of the most frequently asked Linux topics in DevOps interviews and is commonly used in real production environments.
+
+User Management Overview
+
+In Linux, every person who logs into the system has a user account.
+
+Examples:
+
+root
+ubuntu
+ec2-user
+jenkins
+docker
+mark
+
+Each user has:
+
+Username
+User ID (UID)
+Group ID (GID)
+Home directory
+Login shell
+Password
+Account expiry (optional)
+Important Files
+1. /etc/passwd
+
+Stores user information.
+
+cat /etc/passwd
+
+Example
+
+mark:x:1002:1002::/home/mark:/bin/bash
+
+Meaning
+
+Field	Description
+mark	Username
+x	Password stored in /etc/shadow
+1002	UID
+1002	GID
+(blank)	Comment
+/home/mark	Home Directory
+/bin/bash	Login Shell
+2. /etc/shadow
+
+Stores encrypted passwords and password aging.
+
+sudo cat /etc/shadow
+
+Example
+
+mark:$6$.....:20100:0:99999:7:::
+
+Only root can read it.
+
+3. /etc/group
+
+Stores Linux groups.
+
+cat /etc/group
+
+Example
+
+developers:x:1003:mark
+Create a User
+
+Command
+
+useradd mark
+
+Creates:
+
+User
+
+NOT automatically:
+
+Password
+Home directory (depends on distro)
+Create User with Home Directory
+useradd -m mark
+
+Creates
+
+/home/mark
+Set Password
+passwd mark
+
+Example
+
+New password:
+
+Retype password:
+Create User with Expiry Date
+
+Command
+
+useradd -e 2027-03-28 mark
+Explanation
+Option	Meaning
+useradd	Create user
+-e	Expiry date
+2027-03-28	Account expires
+mark	Username
+Verify User
+id mark
+
+Example
+
+uid=1002(mark)
+
+gid=1002(mark)
+
+groups=1002(mark)
+Check Expiry Date
+
+Command
+
+chage -l mark
+
+Output
+
+Last password change
+
+Password expires
+
+Password inactive
+
+Account expires : Mar 28, 2027
+Modify Expiry Date
+usermod -e 2028-01-01 mark
+
+Changes account expiry.
+
+Remove Expiry Date
+usermod -e "" mark
+
+No expiry.
+
+Delete User
+userdel mark
+
+Deletes only the user.
+
+Delete user and home directory
+
+userdel -r mark
+
+Deletes
+
+User
+Home directory
+Mailbox
+Lock User
+usermod -L mark
+
+OR
+
+passwd -l mark
+
+User cannot log in.
+
+Unlock User
+usermod -U mark
+
+OR
+
+passwd -u mark
+Change Login Shell
+
+Example
+
+usermod -s /bin/bash mark
+
+Current shell
+
+echo $SHELL
+Change Home Directory
+usermod -d /new/home mark
+Change Username
+usermod -l newname oldname
+
+Example
+
+usermod -l balram mark
+User Information Commands
+Current User
+whoami
+User ID
+id
+Logged-in Users
+who
+Login History
+last
+Current Sessions
+w
+Password Aging
+
+Check
+
+chage -l mark
+
+Modify
+
+chage mark
+Common useradd Options
+Command	Description
+useradd mark	Create user
+useradd -m mark	Create home directory
+useradd -e 2027-03-28 mark	Expiry date
+useradd -s /bin/bash mark	Set shell
+useradd -g developers mark	Primary group
+useradd -G docker,jenkins mark	Supplementary groups
+useradd -u 2001 mark	Specific UID
+Real DevOps Scenarios
+Scenario 1: Temporary Employee
+
+Requirement
+
+Developer joins for 3 months.
+
+Solution
+
+useradd -e 2027-03-28 mark
+
+After the expiry date, the account becomes inaccessible automatically.
+
+Scenario 2: Disable a User Without Deleting
+usermod -L mark
+
+Useful when:
+
+Employee resigns
+Investigation
+Security incident
+Scenario 3: Delete a User Completely
+userdel -r mark
+
+Deletes the account and its home directory.
+
+Scenario 4: Add User to Docker Group
+usermod -aG docker mark
+
+Allows the user to run Docker without sudo.
+
+Frequently Asked Interview Questions
+Q1. What is the difference between useradd and adduser?
+
+Answer:
+
+useradd	adduser
+Low-level command	User-friendly wrapper
+Available on most Linux systems	Common on Debian/Ubuntu
+Does not always create a home directory by default	Usually creates a home directory and prompts for details
+Q2. How do you create a user with an expiry date?
+
+Answer:
+
+useradd -e 2027-03-28 mark
+Q3. How do you check a user's expiry date?
+
+Answer:
+
+chage -l mark
+Q4. How do you lock a user account?
+
+Answer:
+
+usermod -L mark
+
+or
+
+passwd -l mark
+Q5. How do you unlock a user account?
+
+Answer:
+
+usermod -U mark
+Q6. How do you delete a user along with their home directory?
+
+Answer:
+
+userdel -r mark
+Q7. Which file stores user information?
+
+Answer:
+
+/etc/passwd
+
+Q8. Which file stores encrypted passwords?
+
+Answer:
+
+/etc/shadow
+
+Q9. Which file stores group information?
+
+Answer:
+
+/etc/group
+
+Commands to Remember
+# Create user
+useradd mark
+
+# Create home directory
+useradd -m mark
+
+# Set password
+passwd mark
+
+# Create user with expiry
+useradd -e 2027-03-28 mark
+
+# Check expiry
+chage -l mark
+
+# Modify expiry
+usermod -e 2028-01-01 mark
+
+# Lock user
+usermod -L mark
+
+# Unlock user
+usermod -U mark
+
+# Delete user
+userdel mark
+
+# Delete user and home directory
+userdel -r mark
+
+# User details
+id mark
+
+# Logged-in users
+who
+
+# Login history
+last
+
+# Current sessions
+w
+💡 Interview Tip
+
+When asked about creating a temporary user in an interview, don't just give the command. Explain the reasoning:
+
+"For temporary access, I create the user with useradd -e YYYY-MM-DD username, which automatically disables the account on the specified date. I verify the expiry using chage -l username. This approach avoids manual cleanup and is commonly used for contractors, vendors, or temporary project members."
